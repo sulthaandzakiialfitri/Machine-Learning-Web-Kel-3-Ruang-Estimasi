@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Ruang Estimasi{% endblock %}
+{% block content %}
+<section class="hero-surface grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-12 lg:p-12">
+  <div class="hero-enter relative z-10">
+    <p class="eyebrow">Data listing Kota Padang</p>
+    <h1 class="mt-4 max-w-2xl text-4xl font-extrabold leading-tight tracking-[-.045em] sm:text-5xl lg:text-[3.35rem]">Perkirakan harga penawaran rumah.</h1>
+    <p class="mt-5 max-w-xl text-base leading-relaxed text-muted">Isi lima spesifikasi. Model regresi menghitung estimasi dari data listing Kota Padang.</p>
+    <a href="{{ url_for('prediction_page') }}" class="primary-button mt-7">Mulai prediksi <span class="ml-3 text-xl" aria-hidden="true">↗</span></a>
+  </div>
+  <div class="hero-insight hero-enter hero-enter-late">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="text-sm font-extrabold text-muted">Model regresi berganda</p>
+      <span class="status-pill {% if not model_available %}status-pill-unavailable{% endif %}">{% if model_available %}Model tersedia{% else %}Model belum tersedia{% endif %}</span>
+    </div>
+    <p class="mt-8 text-6xl font-extrabold tracking-[-.06em] tabular-nums text-ink sm:text-7xl">{{ summary.clean }}</p>
+    <p class="mt-1 text-sm font-semibold text-muted">baris bersih untuk pelatihan dan evaluasi</p>
+    <div class="mt-7 grid grid-cols-2 gap-4 border-t border-line pt-6">
+      <div><p class="text-2xl font-extrabold tabular-nums text-teal">{{ summary.districts }}</p><p class="mt-1 text-xs font-semibold text-muted">kecamatan</p></div>
+      <div><p class="text-2xl font-extrabold tabular-nums text-forest">{{ summary.test }}</p><p class="mt-1 text-xs font-semibold text-muted">baris data uji</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal mt-14 sm:mt-18" aria-labelledby="data-title">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div><h2 id="data-title" class="section-title">Data pelatihan model aktif</h2><p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted">Ringkasan ini mengikuti dataset yang melatih model aktif. Mengunggah file saja tidak mengubah prediksi.</p></div>
+    <a href="{{ url_for('dataset_page') }}" class="text-link text-sm">Periksa dataset lain</a>
+  </div>
+  <dl class="mt-7 grid grid-cols-2 gap-x-4 gap-y-6 rounded-2xl border border-line bg-panel p-6 shadow-soft sm:grid-cols-4 sm:p-8">
+    <div class="stat-block"><dt>Baris awal</dt><dd>{{ summary.initial }}</dd></div>
+    <div class="stat-block"><dt>Duplikat</dt><dd>{{ summary.duplicates }}</dd></div>
+    <div class="stat-block"><dt>Data latih</dt><dd>{{ summary.train }}</dd></div>
+    <div class="stat-block"><dt>Data uji</dt><dd>{{ summary.test }}</dd></div>
+  </dl>
+</section>
+
+<div class="mt-14 space-y-8">
+  <section class="surface reveal p-6 sm:p-8" aria-labelledby="chart-title">
+    <h2 id="chart-title" class="section-title">Distribusi harga penawaran</h2>
+    <p class="mt-2 text-sm leading-relaxed text-muted">Jumlah listing pada setiap rentang harga dari {{ summary.clean }} baris bersih.</p>
+    {% if distribution %}
+    <div class="chart-group mt-8 grid gap-x-12 gap-y-5 md:grid-cols-2" role="group" aria-label="Distribusi harga penawaran dari {{ summary.clean }} listing bersih">
+      {% for item in distribution %}
+      <div>
+        <div class="mb-2 flex justify-between gap-3 text-sm"><span class="text-ink">{{ item.label }}</span><strong class="tabular-nums text-ink">{{ item.count }}</strong></div>
+        <div class="h-2 overflow-hidden rounded-full bg-track" aria-hidden="true"><div class="chart-fill h-full rounded-full bg-teal" style="width: {{ item.width }}%"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="mt-8 rounded-xl bg-panel-muted p-5 text-sm text-muted">Grafik belum tersedia karena dataset sumber tidak dapat dibaca atau sudah berubah.</p>{% endif %}
+  </section>
+  <section class="surface reveal p-6 sm:p-8" aria-labelledby="metrics-title">
+    <h2 id="metrics-title" class="section-title">Evaluasi pada data uji</h2>
+    <p class="mt-2 text-sm leading-relaxed text-muted">Kedua model diuji pada {{ summary.test }} baris yang sama. Kesalahan lebih kecil lebih baik; R² lebih tinggi menjelaskan lebih banyak variasi harga. MSE memakai satuan rupiah kuadrat.</p>
+    <p class="mt-5 text-xs text-muted sm:hidden">Geser tabel untuk melihat semua metrik.</p>
+    <div class="mt-3 overflow-x-auto rounded-xl border border-line sm:mt-7" role="region" aria-label="Tabel metrik evaluasi" tabindex="0">
+      <table class="w-full min-w-[700px] border-collapse text-left text-sm"><caption class="sr-only">Metrik evaluasi model pada data uji</caption><thead class="bg-panel-muted text-muted"><tr><th scope="col" class="table-cell">Model</th><th scope="col" class="table-cell">MAE</th><th scope="col" class="table-cell">MSE</th><th scope="col" class="table-cell">RMSE</th><th scope="col" class="table-cell">R²</th></tr></thead><tbody>{% for model in summary.metrics %}<tr class="border-t border-line"><th scope="row" class="table-cell font-bold">{{ model.name }}</th><td class="table-cell tabular-nums">{{ model.mae }}</td><td class="table-cell tabular-nums">{{ model.mse }}</td><td class="table-cell tabular-nums">{{ model.rmse }}</td><td class="table-cell tabular-nums">{{ model.r2 }}</td></tr>{% endfor %}</tbody></table>
+    </div>
+    <div class="mt-5 rounded-xl bg-warning-light p-4 text-sm leading-relaxed text-warning"><strong>Perlu dibaca:</strong> MAE model berganda pada data uji adalah {{ summary.metrics[1].mae }}. Estimasi satu rumah dapat meleset; jangan gunakan sebagai harga pasti.</div>
+  </section>
+</div>
+
+<section class="reveal mt-14 border-t border-line pt-10" aria-labelledby="steps-title">
+  <h2 id="steps-title" class="section-title">Cara memakai estimasi</h2>
+  <div class="mt-7 grid gap-7 md:grid-cols-3">
+    <div class="flex gap-4"><span class="step-number">1</span><div><h3 class="font-extrabold">Isi spesifikasi</h3><p class="mt-2 text-sm leading-relaxed text-muted">Masukkan dua luas dan jumlah kamar sesuai rumah yang ingin diperiksa.</p></div></div>
+    <div class="flex gap-4"><span class="step-number">2</span><div><h3 class="font-extrabold">Pilih kecamatan</h3><p class="mt-2 text-sm leading-relaxed text-muted">Gunakan dropdown atau klik wilayah pada peta sebagai bantuan.</p></div></div>
+    <div class="flex gap-4"><span class="step-number">3</span><div><h3 class="font-extrabold">Baca hasil</h3><p class="mt-2 text-sm leading-relaxed text-muted">Lihat estimasi harga penawaran dan peringatan bila input di luar data latih.</p></div></div>
+  </div>
+</section>
+{% endblock %}

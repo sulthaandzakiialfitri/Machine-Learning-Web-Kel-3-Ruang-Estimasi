@@ -1,0 +1,206 @@
+@import "tailwindcss";
+@source "../templates";
+@source "./app.js";
+@source "./map.js";
+@source "./theme.js";
+@source "./motion.js";
+@source "./upload.js";
+
+@font-face {
+  font-family: "Manrope";
+  src: url("./fonts/manrope-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --canvas: #f3f7f8;
+  --panel: #ffffff;
+  --panel-muted: #edf4f6;
+  --ink: #15323d;
+  --muted: #4d6670;
+  --primary: #175a7a;
+  --primary-hover: #10445f;
+  --primary-soft: #e5f1f6;
+  --on-primary: #ffffff;
+  --teal: #176f65;
+  --teal-light: #e4f3ee;
+  --line: #d4e1e6;
+  --track: #e0e9ec;
+  --result: #e7f3f2;
+  --focus: #a65d13;
+  --error: #a52d39;
+  --error-light: #fff0f1;
+  --warning: #815313;
+  --warning-light: #fff3db;
+  --shadow: 0 18px 44px rgb(21 56 70 / .07);
+  --hero-start: #e4f2f6;
+  --hero-end: #f1f8f8;
+  --hero-card: #ffffff;
+  --map-outline: #176f65;
+  --map-fill: #3a9d8d;
+  --map-selected: #0d5e56;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #101d25;
+  --panel: #192c37;
+  --panel-muted: #203743;
+  --ink: #edf6f7;
+  --muted: #b7cbd1;
+  --primary: #8ccce4;
+  --primary-hover: #b1dfee;
+  --primary-soft: #244455;
+  --on-primary: #112b37;
+  --teal: #91d8c9;
+  --teal-light: #24453f;
+  --line: #35515e;
+  --track: #304b56;
+  --result: #1d403f;
+  --focus: #f2c170;
+  --error: #ffb5be;
+  --error-light: #492d37;
+  --warning: #f2cb83;
+  --warning-light: #493a25;
+  --shadow: 0 18px 44px rgb(4 12 17 / .22);
+  --hero-start: #1a3543;
+  --hero-end: #203c46;
+  --hero-card: #172d39;
+  --map-outline: #2b675e;
+  --map-fill: #3b9a89;
+  --map-selected: #0e5f56;
+}
+
+@theme inline {
+  --font-sans: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-panel-muted: var(--panel-muted);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-forest: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-teal: var(--teal);
+  --color-teal-light: var(--teal-light);
+  --color-line: var(--line);
+  --color-track: var(--track);
+  --color-result: var(--result);
+  --color-focus: var(--focus);
+  --color-error: var(--error);
+  --color-error-light: var(--error-light);
+  --color-warning: var(--warning);
+  --color-warning-light: var(--warning-light);
+  --shadow-soft: var(--shadow);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; background: var(--canvas); }
+  body { font-family: "Manrope", "Segoe UI", system-ui, sans-serif; }
+  h1, h2, h3 { text-wrap: balance; scroll-margin-top: 2rem; }
+  button, a, select { touch-action: manipulation; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  ::selection { background: var(--teal-light); color: var(--ink); }
+}
+
+@layer components {
+  .skip-link { @apply absolute -top-20 left-4 z-[1000] rounded-xl bg-ink px-4 py-3 font-semibold text-panel; }
+  .skip-link:focus-visible { @apply top-4; }
+  .site-header { @apply border-b border-line py-4 sm:py-5; }
+  .mobile-nav .nav-link { @apply min-w-0 justify-center text-center leading-5; }
+  .brand-mark { @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-forest text-on-primary; }
+  .nav-link { @apply relative inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 py-2 text-sm font-semibold text-muted transition-colors duration-200 hover:bg-primary-soft hover:text-ink; }
+  .nav-active { @apply bg-primary-soft text-forest; }
+  .theme-toggle { @apply inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-line bg-panel px-3 py-2 text-sm font-bold text-ink transition-colors duration-200 hover:bg-primary-soft; }
+  html[data-theme="dark"] .theme-glyph { transform: rotate(180deg); }
+  .primary-button { @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-forest px-6 py-3 text-center font-bold text-on-primary transition-colors duration-200 hover:bg-ink hover:text-panel disabled:cursor-not-allowed disabled:opacity-60; }
+  .secondary-button { @apply inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-panel px-5 py-3 font-bold text-ink transition-colors duration-200 hover:border-forest hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-50; }
+  .text-link { @apply font-bold text-forest underline-offset-4 hover:underline; }
+  .eyebrow { @apply text-xs font-extrabold uppercase tracking-[.15em] text-forest; }
+  .page-title { @apply text-4xl font-extrabold tracking-[-.045em] text-ink sm:text-5xl; }
+  .section-title { @apply text-2xl font-extrabold tracking-[-.035em] text-ink sm:text-3xl; }
+  .surface { @apply rounded-2xl border border-line bg-panel shadow-soft; }
+  .stat-block { @apply border-l-2 border-line py-2 pl-5; }
+  .stat-block dt { @apply text-sm font-semibold text-muted; }
+  .stat-block dd { @apply mt-2 text-3xl font-extrabold tracking-tight tabular-nums text-ink; }
+  .table-cell { @apply px-4 py-4 align-top; }
+  .field { @apply mb-5; }
+  .field label { @apply mb-1 block text-sm font-bold text-ink; }
+  .field-hint { @apply mb-2 text-xs text-muted; }
+  .field input, .field select { @apply min-h-12 w-full rounded-xl border border-line bg-panel px-4 py-2 text-base text-ink transition-colors duration-200 hover:border-forest focus-visible:border-forest; }
+  .field [aria-invalid="true"] { @apply border-error bg-error-light; }
+  .field-error { @apply mt-2 text-sm font-bold text-error; }
+  .map-frame { @apply h-72 w-full overflow-hidden rounded-xl border border-line bg-panel-muted sm:h-96; }
+  .district-map-legend { @apply mt-3 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3; }
+  .district-map-legend-button { @apply inline-flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg border border-line bg-panel-muted px-2 py-2 text-left text-xs font-semibold text-ink transition-colors duration-150 hover:border-teal hover:bg-teal-light focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60 sm:px-3; }
+  .district-map-legend-button[aria-pressed="true"] { @apply border-teal bg-teal-light font-extrabold text-teal; }
+  .district-map-legend-number { @apply inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal text-[10px] font-extrabold text-on-primary; }
+  .district-map-legend-label { @apply min-w-0 break-words leading-tight; }
+  html[data-theme="dark"] .leaflet-tile-pane { filter: grayscale(.55) invert(.82) hue-rotate(180deg) brightness(1.15) contrast(.9); }
+  .hero-surface { background: linear-gradient(130deg, var(--hero-start), var(--hero-end)); @apply relative overflow-hidden rounded-3xl border border-line; }
+  .hero-surface::after { content: ""; position: absolute; right: -7rem; bottom: -13rem; width: 29rem; height: 29rem; border: 1px solid var(--line); border-radius: 50%; pointer-events: none; opacity: .7; }
+  .hero-insight { background: var(--hero-card); @apply relative z-10 rounded-2xl border border-line p-6 shadow-soft sm:p-8; }
+  .chart-fill { transform-origin: left center; }
+  .status-pill { @apply inline-flex items-center rounded-full bg-teal-light px-3 py-1 text-xs font-extrabold text-teal; }
+  .status-pill-unavailable { @apply bg-error-light text-error; }
+  .step-number { @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-sm font-extrabold text-forest; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes theme-enter-dark { from { opacity: .92; } to { opacity: 1; } }
+  @keyframes theme-enter-light { from { opacity: .92; } to { opacity: 1; } }
+  html[data-theme="dark"] body { animation: theme-enter-dark 230ms cubic-bezier(.2,.75,.2,1); }
+  html[data-theme="light"] body { animation: theme-enter-light 230ms cubic-bezier(.2,.75,.2,1); }
+  .theme-glyph { display: inline-block; transition: transform 420ms cubic-bezier(.2,.75,.2,1); }
+  @keyframes soft-rise {
+    from { opacity: .68; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-enter { animation: soft-rise 650ms cubic-bezier(.2,.75,.2,1) both; }
+  .hero-enter-late { animation-delay: 130ms; }
+  #result-panel:not([hidden]) { animation: soft-rise 420ms cubic-bezier(.2,.75,.2,1) both; }
+  .primary-button, .secondary-button, .theme-toggle, .surface, .hero-insight {
+    transition-property: transform, box-shadow, opacity;
+    transition-duration: 260ms;
+    transition-timing-function: cubic-bezier(.2,.75,.2,1);
+  }
+  .field input, .field select { transition-property: border-color; }
+  .primary-button:hover, .secondary-button:hover, .hero-insight:hover { transform: translateY(-2px); }
+  .primary-button:active, .secondary-button:active, .theme-toggle:active { transform: scale(.98); }
+  html.motion-ready .reveal {
+    transition: opacity 480ms cubic-bezier(.2,.75,.2,1), transform 480ms cubic-bezier(.2,.75,.2,1);
+    transition-delay: var(--motion-delay, 0ms);
+  }
+  html.motion-ready .reveal:not(.is-visible) { opacity: .68; transform: translateY(12px); }
+  html.motion-ready .chart-fill { transition: transform 750ms cubic-bezier(.2,.75,.2,1); }
+  html.motion-ready .chart-group:not(.is-visible) .chart-fill { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Leaflet's stylesheet is unlayered, so this override must be unlayered too. */
+#district-map .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+#district-map .district-map-marker-icon { border: 0; background: transparent; }
+#district-map .district-map-marker {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--panel);
+  border-radius: 999px;
+  background: var(--teal);
+  box-shadow: 0 2px 7px rgb(15 35 42 / .38);
+  color: var(--on-primary);
+  font: 800 10px/1 "Manrope", "Segoe UI", system-ui, sans-serif;
+}
+#district-map .district-map-marker-icon.is-selected .district-map-marker { outline: 3px solid var(--focus); outline-offset: 1px; }
+#district-map .district-map-marker-icon:focus-visible { z-index: 1000 !important; outline: 3px solid var(--focus); outline-offset: 3px; }

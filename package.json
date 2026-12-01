@@ -1,0 +1,19 @@
+{
+  "name": "prediksi-harga-rumah-padang",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./static/source.css -o ./static/site.css --minify",
+    "build:vendor": "node ./scripts/copy-leaflet.mjs",
+    "build:font": "node ./scripts/copy-font.mjs",
+    "build": "npm run build:css && npm run build:vendor && npm run build:font",
+    "test": "node --test tests/*.cjs"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4"
+  },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Tentang Kami · Ruang Estimasi{% endblock %}
+{% block content %}
+<div class="grid gap-10 lg:grid-cols-[minmax(0,.75fr)_minmax(0,1.25fr)] lg:gap-16">
+  <div class="reveal">
+    <p class="eyebrow">Proyek kelompok</p>
+    <h1 class="page-title mt-4">Tentang Kami</h1>
+    <p class="mt-6 max-w-xl text-base leading-relaxed text-muted">Kami mempelajari Regresi Linier untuk memperkirakan harga penawaran rumah di Kota Padang.</p>
+    <div class="mt-9 rounded-2xl bg-primary-soft p-6">
+      <p class="font-extrabold text-forest">Tujuan akademik</p>
+      <p class="mt-3 text-sm leading-relaxed text-ink">Website ini menghubungkan pengolahan data, evaluasi model, dan kalkulator estimasi dalam satu prototipe. Hasilnya membantu pembelajaran, bukan penilaian properti resmi.</p>
+    </div>
+  </div>
+  <section class="reveal min-w-0" aria-labelledby="team-title">
+    <h2 id="team-title" class="section-title">Anggota kelompok</h2>
+    <div class="mt-6 space-y-4">
+      <article class="surface flex flex-col gap-4 p-6 sm:flex-row sm:items-start sm:gap-7">
+        <span class="step-number" aria-hidden="true">NM</span>
+        <div class="min-w-0"><p class="text-xs font-extrabold uppercase tracking-wider text-forest">Project Manager</p><h3 class="mt-2 text-xl font-extrabold tracking-tight">Nabila Mudika Putri</h3><p class="mt-1 tabular-nums text-sm text-muted">2411081036</p><p class="mt-3 text-sm leading-relaxed text-muted">Koordinasi proyek, cakupan, dan kemajuan kerja.</p></div>
+      </article>
+      <article class="surface flex flex-col gap-4 p-6 sm:flex-row sm:items-start sm:gap-7">
+        <span class="step-number" aria-hidden="true">MG</span>
+        <div class="min-w-0"><p class="text-xs font-extrabold uppercase tracking-wider text-teal">Data Analyst</p><h3 class="mt-2 text-xl font-extrabold tracking-tight">Muhammad Gibran Pangestu</h3><p class="mt-1 tabular-nums text-sm text-muted">2411083021</p><p class="mt-3 text-sm leading-relaxed text-muted">Pengumpulan, pembersihan, dan analisis data.</p></div>
+      </article>
+      <article class="surface flex flex-col gap-4 p-6 sm:flex-row sm:items-start sm:gap-7">
+        <span class="step-number" aria-hidden="true">SD</span>
+        <div class="min-w-0"><p class="text-xs font-extrabold uppercase tracking-wider text-forest">Programmer</p><h3 class="mt-2 text-xl font-extrabold tracking-tight">Sulthaan Dzakii Alfitri</h3><p class="mt-1 tabular-nums text-sm text-muted">2411082032</p><p class="mt-3 text-sm leading-relaxed text-muted">Implementasi model, evaluasi, dan kalkulator prediksi.</p></div>
+      </article>
+    </div>
+  </section>
+</div>
+{% endblock %}

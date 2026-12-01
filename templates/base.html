@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f7f8">
+  <meta name="description" content="Prototipe akademik estimasi harga penawaran rumah Kota Padang.">
+  <title>{% block title %}Estimasi Harga Rumah Padang{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/manrope-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("ruang-estimasi-theme");
+        document.documentElement.dataset.theme = saved === "dark" || saved === "light"
+          ? saved
+          : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch (_) {
+        document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css', v='8') }}">
+  <script src="{{ url_for('static', filename='theme.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='motion.js') }}" defer></script>
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="min-h-screen bg-canvas text-ink antialiased">
+  <a href="#main" class="skip-link">Lewati ke konten utama</a>
+  {% macro nav_links() %}
+    <a href="{{ url_for('index') }}" class="nav-link {% if active_page == 'dashboard' %}nav-active{% endif %}" {% if active_page == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+    <a href="{{ url_for('dataset_page') }}" class="nav-link {% if active_page == 'dataset' %}nav-active{% endif %}" {% if active_page == 'dataset' %}aria-current="page"{% endif %}>Dataset</a>
+    <a href="{{ url_for('prediction_page') }}" class="nav-link {% if active_page == 'prediction' %}nav-active{% endif %}" {% if active_page == 'prediction' %}aria-current="page"{% endif %}>Prediksi Harga Rumah</a>
+    <a href="{{ url_for('about_page') }}" class="nav-link {% if active_page == 'about' %}nav-active{% endif %}" {% if active_page == 'about' %}aria-current="page"{% endif %}>Tentang Kami</a>
+  {% endmacro %}
+  <div class="mx-auto flex min-h-screen max-w-7xl flex-col px-4 sm:px-7 lg:px-10">
+    <header class="site-header">
+      <div class="flex items-center justify-between gap-3">
+        <a href="{{ url_for('index') }}" class="inline-flex min-h-11 min-w-0 items-center gap-3 rounded-lg font-extrabold tracking-tight text-ink">
+          <span class="brand-mark" aria-hidden="true"><span class="h-3 w-3 rotate-45 border-[2px] border-current"></span></span>
+          <span class="truncate text-base sm:text-lg">Ruang Estimasi</span>
+          <span class="hidden text-xs font-semibold text-muted xl:inline">Kota Padang</span>
+        </a>
+        <nav aria-label="Navigasi utama" class="ml-auto hidden items-center gap-1 lg:flex">{{ nav_links() }}</nav>
+        <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Aktifkan mode gelap"><span class="theme-glyph mr-2 text-base" aria-hidden="true">◐</span><span id="theme-toggle-label">Mode gelap</span></button>
+      </div>
+      <nav aria-label="Navigasi utama ponsel" class="mobile-nav mt-4 grid grid-cols-2 gap-1 lg:hidden">{{ nav_links() }}</nav>
+    </header>
+    <main id="main" class="w-full flex-1 py-9 sm:py-12 lg:py-14">{% block content %}{% endblock %}</main>
+    <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-line py-6 text-xs font-semibold text-muted">
+      <span>Prototipe akademik · Estimasi harga penawaran rumah Kota Padang</span>
+      <span>Hasil bukan harga transaksi.</span>
+    </footer>
+  </div>
+</body>
+</html>

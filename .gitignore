@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+node_modules/
+.superpowers/
+docs/
+PROMPT_MASTER_4_HALAMAN.md

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Dataset · Ruang Estimasi{% endblock %}
+{% block head_extra %}<script src="{{ url_for('static', filename='upload.js') }}" defer></script>{% endblock %}
+{% block content %}
+<div class="reveal max-w-3xl">
+  <p class="eyebrow">Pemeriksaan data</p>
+  <h1 class="page-title mt-4">Dataset</h1>
+  <p class="mt-4 text-base leading-relaxed text-muted">Periksa kualitas file Excel, lalu latih ulang model jika data siap digunakan.</p>
+</div>
+<div class="mt-9 grid gap-8 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] lg:items-start">
+  <section class="surface reveal min-w-0 p-6 sm:p-8" aria-labelledby="upload-title">
+    <h2 id="upload-title" class="text-2xl font-extrabold tracking-tight">Unggah dataset</h2>
+    <p class="mt-2 text-sm leading-relaxed text-muted">Satu file .xlsx, sheet <code translate="no">Data</code>, maksimal 10&nbsp;MB.</p>
+    {% if error %}<p class="mt-5 rounded-xl bg-error-light p-4 text-sm font-bold text-error" role="alert">{{ error }}</p>{% endif %}
+    <form id="dataset-form" action="{{ url_for('upload_dataset') }}" method="post" enctype="multipart/form-data" class="mt-7">
+      <label for="dataset" class="mb-2 block text-sm font-bold">Pilih file Excel</label>
+      <input id="dataset" name="dataset" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required class="block w-full rounded-xl border border-line bg-panel-muted p-3 text-sm text-ink file:mr-4 file:rounded-lg file:border-0 file:bg-forest file:px-3 file:py-2 file:font-bold file:text-on-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
+      <p id="file-name" class="mt-2 text-xs text-muted break-words" aria-live="polite">Belum ada file dipilih.</p>
+      <div class="mt-6 grid gap-3 sm:grid-cols-2">
+        <button id="upload-button" name="action" value="inspect" type="submit" class="secondary-button w-full">Periksa dataset</button>
+        <button id="retrain-button" name="action" value="train" type="submit" formaction="{{ url_for('retrain_dataset') }}" class="primary-button w-full">Latih ulang model</button>
+      </div>
+      <p id="upload-status" class="sr-only" role="status" aria-live="polite" tabindex="-1"></p>
+    </form>
+    <p class="mt-3 text-xs leading-relaxed text-muted">Jika memeriksa data lebih dulu, pilih ulang file yang sama sebelum melatih model.</p>
+    <div class="mt-7 border-t border-line pt-6">
+      <p class="text-sm font-bold text-teal">Pelatihan memakai file ini</p>
+      <p class="mt-2 text-sm leading-relaxed text-muted">Periksa dataset saja tidak mengubah model aktif.</p>
+      <p class="mt-2 text-sm leading-relaxed text-muted">File diproses dalam memori dan tidak disimpan. Jika berhasil, model baru akan langsung menggantikan model aktif dan dipakai untuk prediksi. Jika pelatihan gagal, model aktif tetap tidak berubah.</p>
+    </div>
+  </section>
+  <section class="reveal min-w-0" aria-labelledby="report-title">
+    <h2 id="report-title" class="section-title">Hasil pemeriksaan</h2>
+    {% if training_error %}
+      <div class="mt-6 rounded-xl bg-error-light p-5 text-sm leading-relaxed text-error" role="alert">
+        <p class="font-extrabold">Pelatihan ulang gagal.</p>
+        <p class="mt-2">{{ training_error }}</p>
+      </div>
+    {% endif %}
+    {% if training_summary %}
+      <section class="mt-6 rounded-2xl border border-line bg-teal-light p-5 sm:p-6" aria-labelledby="training-result-title" role="status" aria-live="polite">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-teal">Pelatihan selesai</p>
+        <h3 id="training-result-title" class="mt-2 text-xl font-extrabold text-ink">Model berhasil dilatih dan diaktifkan</h3>
+        <p class="mt-2 text-sm leading-relaxed text-ink">Prediksi berikutnya memakai model baru dari {{ training_summary.clean }} baris bersih. Metrik di bawah dihitung pada {{ training_summary.test }} baris uji yang sama untuk kedua model.</p>
+        <div class="mt-5 overflow-x-auto rounded-xl border border-line bg-panel" role="region" aria-label="Metrik model yang baru dilatih" tabindex="0">
+          <table class="w-full min-w-[600px] border-collapse text-left text-sm">
+            <caption class="sr-only">Metrik evaluasi dari pelatihan ulang model terbaru</caption>
+            <thead class="bg-panel-muted text-muted"><tr><th scope="col" class="table-cell">Model</th><th scope="col" class="table-cell">MAE</th><th scope="col" class="table-cell">MSE</th><th scope="col" class="table-cell">RMSE</th><th scope="col" class="table-cell">R²</th></tr></thead>
+            <tbody>{% for model in training_summary.metrics %}<tr class="border-t border-line"><th scope="row" class="table-cell font-bold">{{ model.name }}</th><td class="table-cell tabular-nums">{{ model.mae }}</td><td class="table-cell tabular-nums">{{ model.mse }}</td><td class="table-cell tabular-nums">{{ model.rmse }}</td><td class="table-cell tabular-nums">{{ model.r2 }}</td></tr>{% endfor %}</tbody>
+          </table>
+        </div>
+        <p class="mt-4 text-xs leading-relaxed text-muted">Metrik menunjukkan hasil pada pembagian data uji ini. Estimasi listing tertentu masih dapat meleset.</p>
+      </section>
+    {% endif %}
+    {% if report %}
+      <p class="mt-2 text-sm text-muted">Pembersihan memakai aturan yang sama dengan notebook pelatihan.</p>
+      <dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div class="rounded-xl bg-panel-muted p-4"><dt class="text-xs font-bold text-muted">Baris awal</dt><dd class="mt-2 text-2xl font-extrabold tabular-nums">{{ report.initial }}</dd></div>
+        <div class="rounded-xl bg-panel-muted p-4"><dt class="text-xs font-bold text-muted">Tidak lengkap</dt><dd class="mt-2 text-2xl font-extrabold tabular-nums">{{ report.incomplete }}</dd></div>
+        <div class="rounded-xl bg-panel-muted p-4"><dt class="text-xs font-bold text-muted">Tidak valid</dt><dd class="mt-2 text-2xl font-extrabold tabular-nums">{{ report.invalid }}</dd></div>
+        <div class="rounded-xl bg-panel-muted p-4"><dt class="text-xs font-bold text-muted">Duplikat</dt><dd class="mt-2 text-2xl font-extrabold tabular-nums">{{ report.duplicates }}</dd></div>
+        <div class="rounded-xl bg-teal-light p-4"><dt class="text-xs font-bold text-teal">Baris bersih</dt><dd class="mt-2 text-2xl font-extrabold tabular-nums text-teal">{{ report.clean }}</dd></div>
+        <div class="rounded-xl bg-panel-muted p-4"><dt class="text-xs font-bold text-muted">Kecamatan</dt><dd class="mt-2 text-2xl font-extrabold tabular-nums">{{ report.districts }}</dd></div>
+      </dl>
+      <p class="sr-only">{{ report.initial }} baris awal · {{ report.incomplete }} baris tidak lengkap · {{ report.invalid }} baris tidak valid · {{ report.duplicates }} duplikat · {{ report.clean }} baris bersih · {{ report.districts }} kecamatan.</p>
+      {% if report.clean %}
+      <h3 class="mt-9 text-xl font-extrabold">Pratinjau data bersih</h3>
+      <p class="mt-1 text-sm text-muted">Maksimal 10 baris. Nama perumahan tidak dipakai sebagai fitur.</p>
+      <p class="mt-4 text-xs text-muted sm:hidden">Geser tabel untuk melihat semua kolom.</p>
+      <div class="mt-2 overflow-x-auto rounded-xl border border-line bg-panel sm:mt-4" role="region" aria-label="Pratinjau tabel dataset" tabindex="0">
+        <table class="w-full min-w-[700px] border-collapse text-left text-sm"><caption class="sr-only">Pratinjau data bersih yang diunggah</caption><thead class="bg-panel-muted"><tr>{% for column in columns %}<th scope="col" class="table-cell">{{ column }}</th>{% endfor %}</tr></thead><tbody>{% for row in report.preview %}<tr class="border-t border-line">{% for column in columns %}<td class="table-cell tabular-nums">{{ row[column] }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+      </div>
+      {% else %}<p class="mt-6 rounded-xl bg-panel-muted p-5 text-sm text-muted">Tidak ada baris bersih untuk ditampilkan.</p>{% endif %}
+    {% else %}
+      <div class="surface mt-6 flex min-h-64 flex-col justify-center p-8">
+        <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-xs font-extrabold text-forest" aria-hidden="true">XLSX</div>
+        <p class="text-lg font-extrabold">Belum ada hasil pemeriksaan</p>
+        <p class="mt-2 max-w-md text-sm leading-relaxed text-muted">Pilih file Excel untuk melihat jumlah baris, data yang perlu dibersihkan, dan pratinjau. Unggahan tidak memengaruhi prediksi.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
