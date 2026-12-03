@@ -96,6 +96,12 @@ def test_prediction_page_keeps_five_fields_and_map(client):
     assert "tile.openstreetmap.org" in html
 
 
+def test_prediction_map_card_precedes_specifications_on_every_viewport(client):
+    html = client.get("/prediksi").get_data(as_text=True)
+
+    assert html.index('id="map-title"') < html.index('id="form-title"')
+
+
 def test_dataset_page_exposes_inspection_and_retraining_actions(client):
     html = client.get("/dataset").get_data(as_text=True)
 
